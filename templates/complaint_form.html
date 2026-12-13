@@ -4,8 +4,13 @@
 {% block title %}Submit a Complaint{% endblock %}
 
 {% block content %}
-<div class="container mt-5" style="max-width: 600px;">
-  <h3 class="text-primary mb-4">📝 Submit a Complaint</h3>
+<div class="page-shell page-shell-narrow">
+  <div class="surface surface-pad">
+  <div class="page-header">
+    <div class="page-eyebrow">Support</div>
+    <h1>Submit a complaint</h1>
+    <p class="page-lede">Tell us what happened and our team will review your message.</p>
+  </div>
 
 {% if messages %}
   {% for message in messages %}
@@ -47,7 +52,8 @@
       <label for="id_message" class="form-label">Your Complaint</label>
       {{ form.message|add_class:"form-control" }}
     </div>
-    <button type="submit" class="btn btn-danger w-100 py-2">🚩 Submit Complaint</button>
+    <button type="submit" class="btn btn-danger w-100 py-2">Submit complaint</button>
   </form>
+  </div>
 </div>
 {% endblock %}

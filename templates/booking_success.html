@@ -3,13 +3,14 @@
 
 {% block content %}
 
-<div class="container text-center my-5">
-
-  <h2 class="text-success animated-celebration">🎉 Booking successful! 🎉</h2>
+<div class="page-shell page-shell-narrow text-center">
+  <div class="surface surface-pad">
+  <div class="page-eyebrow">Reservation confirmed</div>
+  <h1 class="text-success animated-celebration">Booking successful</h1>
 
   <div id="confetti-container"></div>
 
-  <div class="card mx-auto text-start shadow-sm" style="max-width: 500px;">
+  <div class="card mx-auto text-start" style="max-width: 500px;">
     <div class="card-body">
       <h4 class="card-title text-primary">{{ reservation.event.title }}</h4>
       <p class="card-text mb-2"><strong>📍 Location:</strong> {{ reservation.event.location }}</p>
@@ -33,7 +34,7 @@
 <a href="{% url 'download_ticket' reservation.id %}" class="btn btn-success">Download Ticket (PDF)</a>
 
   </div>
-
+  </div>
 </div>
 
 <style>

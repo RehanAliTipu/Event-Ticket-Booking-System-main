@@ -17,11 +17,13 @@ Swal.fire({
   }
 });
 </script>
-<div class="container text-center mt-5">
-  <div class="alert alert-warning p-4 shadow-sm">
-    <h4 class="mb-3">⚠️ No Payment Card on File</h4>
+<div class="page-shell page-shell-narrow text-center">
+  <div class="surface surface-pad">
+    <div class="empty-state-icon">Card</div>
+    <div class="page-eyebrow">Payment required</div>
+    <h1>No payment card on file</h1>
     <p>Please add a payment card to proceed with your booking.</p>
-    <p class="text-muted">Redirecting shortly...</p>
+    <p class="text-muted mb-0">Redirecting shortly...</p>
   </div>
 </div>
 {% endblock %}

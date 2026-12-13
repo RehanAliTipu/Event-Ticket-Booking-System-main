@@ -2,8 +2,13 @@
 {% block title %}Logged Out{% endblock %}
 
 {% block content %}
-<div class="container mt-5 text-center">
-  <h3>You’ve been logged out.</h3>
-  <a href="{% url 'login' %}" class="btn btn-outline-primary mt-3">Login Again</a>
+<div class="page-shell page-shell-narrow">
+  <div class="surface surface-pad text-center">
+    <div class="empty-state-icon">Exit</div>
+    <div class="page-eyebrow">Session ended</div>
+    <h1>You’ve been logged out</h1>
+    <p class="page-lede mx-auto">Your account is secure. Sign in again whenever you’re ready.</p>
+    <a href="{% url 'login' %}" class="btn btn-outline-primary mt-2">Sign in again</a>
+  </div>
 </div>
 {% endblock %}

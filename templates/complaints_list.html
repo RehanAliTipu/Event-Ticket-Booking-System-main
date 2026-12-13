@@ -2,13 +2,17 @@
 {% block title %}My Complaints{% endblock %}
 
 {% block content %}
-<div class="container mt-4">
-  <h2 class="text-primary mb-4">📋 My Complaints</h2>
+<div class="page-shell page-shell-narrow">
+  <div class="page-header">
+    <div class="page-eyebrow">Support history</div>
+    <h1>My complaints</h1>
+    <p class="page-lede">Track submitted complaints and any response from the support team.</p>
+  </div>
 
   {% if complaints %}
     <div class="list-group">
       {% for complaint in complaints %}
-        <div class="list-group-item list-group-item-action mb-3">
+        <div class="list-group-item surface mb-3 p-4">
           <h5 class="mb-1">
             Status:
             {% if complaint.status == 'responded' %}
@@ -29,7 +33,11 @@
       {% endfor %}
     </div>
   {% else %}
-    <p class="text-muted">You haven't submitted any complaints yet.</p>
+    <div class="empty-state surface">
+      <div class="empty-state-icon">Support</div>
+      <h4>No complaints yet</h4>
+      <p class="text-muted mb-0">You haven't submitted any complaints.</p>
+    </div>
   {% endif %}
 </div>
 {% endblock %}

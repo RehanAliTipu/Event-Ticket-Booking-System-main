@@ -2,10 +2,14 @@
 {% block title %}Profile Updated{% endblock %}
 
 {% block content %}
-<div class="container text-center mt-5">
-  <h3 class="text-success">✅ Profile updated successfully!</h3>
-  <p>You will be logged out in <span id="countdown">5</span> seconds...</p>
-  <a href="{% url 'logout' %}" class="btn btn-outline-danger mt-3">Logout Now</a>
+<div class="page-shell page-shell-narrow">
+  <div class="surface surface-pad text-center">
+    <div class="empty-state-icon">Done</div>
+    <div class="page-eyebrow">Profile updated</div>
+    <h1>Changes saved</h1>
+    <p class="page-lede mx-auto">You will be logged out in <span id="countdown">5</span> seconds.</p>
+    <a href="{% url 'logout' %}" class="btn btn-outline-danger mt-2">Logout now</a>
+  </div>
 </div>
 
 <script>

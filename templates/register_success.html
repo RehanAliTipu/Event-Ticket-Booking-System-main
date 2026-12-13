@@ -2,12 +2,14 @@
 {% block title %}Registration Successful{% endblock %}
 
 {% block content %}
-<div class="alert alert-success mt-5 text-center">
+<div class="page-shell page-shell-narrow">
+<div class="surface surface-pad alert alert-success text-center">
   ✅ <strong>{{ first_name }} {{ last_name }}</strong>, thank you for using our website.<br>
   You have successfully registered and will be redirected to the <a href="{% url 'login' %}">login page</a> in
   <strong><span id="countdown">5</span></strong> seconds.<br><br>
   Regards,<br>
   <strong>Programmer Alaa</strong>
+</div>
 </div>
 
 <script>

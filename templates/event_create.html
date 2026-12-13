@@ -1,8 +1,13 @@
 {% extends 'base.html' %}
 {% block title %}Create Event{% endblock %}
 {% block content %}
-<div class="container col-md-8 mt-4">
-  <h2 class="mb-4 text-primary text-center">🎉 Create a New Event 🎉</h2>
+<div class="page-shell page-shell-narrow">
+  <div class="surface surface-pad">
+  <div class="page-header text-center">
+    <div class="page-eyebrow">Organizer tools</div>
+    <h1>Create a new event</h1>
+    <p class="page-lede mx-auto">Add the essential details attendees need before tickets go on sale.</p>
+  </div>
 
   {% if messages %}
     {% for message in messages %}
@@ -42,7 +47,8 @@
       <input type="number" name="available_tickets" class="form-control" min="1" required>
     </div>
 
-    <button type="submit" class="btn btn-success w-100">Create Event</button>
+    <button type="submit" class="btn btn-success w-100">Create event</button>
   </form>
+  </div>
 </div>
 {% endblock %}

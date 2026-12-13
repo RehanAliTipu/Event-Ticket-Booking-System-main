@@ -2,8 +2,12 @@
 {% load static %}
 {% block title %}Organizer Dashboard{% endblock %}
 {% block content %}
-<div class="container my-5">
-  <h2 class="text-center text-primary mb-4">Organizer Dashboard</h2>
+<div class="page-shell">
+  <div class="page-header">
+    <div class="page-eyebrow">Organizer workspace</div>
+    <h1>Dashboard</h1>
+    <p class="page-lede">Monitor event performance, ticket activity, and sales at a glance.</p>
+  </div>
 
 <div class="alert
   {% if is_morning %}
@@ -11,7 +15,7 @@
   {% else %}
     bg-info bg-opacity-25 border-info
   {% endif %}
-  border-start border-5 rounded-4 shadow-sm d-flex align-items-center justify-content-between flex-wrap p-4 mb-4
+  border-start border-5 d-flex align-items-center justify-content-between flex-wrap p-4 mb-4
 ">
   <div class="d-flex align-items-center gap-3">
     <div class="fs-2">
@@ -23,7 +27,7 @@
     </div>
     <h4 class="mb-0 text-dark fw-bold">{{ greeting_message }}</h4>
   </div>
-  <button class="btn btn-lg btn-outline-success px-4 py-2 rounded-pill fw-bold shadow-sm mt-3 mt-md-0"
+  <button class="btn btn-lg btn-outline-success px-4 py-2 fw-bold mt-3 mt-md-0"
         data-bs-toggle="modal" data-bs-target="#addEventModal"
         style="box-shadow: 0 0 10px 2px rgba(40, 167, 69, 0.7);">
   ➕ Add Event
@@ -38,49 +42,49 @@
 
   <div class="row row-cols-7 g-3 mb-4 text-center">
     <div class="col">
-      <div class="card p-3 shadow-sm border-0">
+      <div class="card stat-card">
         <div class="fs-3">📅</div>
         <h6>Events</h6>
         <p class="fw-bold text-success">{{ total_events }}</p>
       </div>
     </div>
     <div class="col">
-      <div class="card p-3 shadow-sm border-0">
+      <div class="card stat-card">
         <div class="fs-3">✅</div>
         <h6>Active Tickets</h6>
         <p class="fw-bold text-success">{{ active_tickets }}</p>
       </div>
     </div>
     <div class="col">
-      <div class="card p-3 shadow-sm border-0">
+      <div class="card stat-card">
         <div class="fs-3">❌</div>
         <h6>Sold Out Tickets</h6>
         <p class="fw-bold text-danger">{{ sold_out_tickets }}</p>
       </div>
     </div>
     <div class="col">
-      <div class="card p-3 shadow-sm border-0">
+      <div class="card stat-card">
         <div class="fs-3">🎟</div>
         <h6>Total Tickets Booked</h6>
         <p class="fw-bold text-success">{{ total_tickets }}</p>
       </div>
     </div>
     <div class="col">
-      <div class="card p-3 shadow-sm border-0">
+      <div class="card stat-card">
         <div class="fs-3">💵</div>
         <h6>Revenue</h6>
         <p class="fw-bold text-success">${{ revenue|floatformat:2 }}</p>
       </div>
     </div>
     <div class="col">
-      <div class="card p-3 shadow-sm border-0">
+      <div class="card stat-card">
         <div class="fs-3">🧾</div>
         <h6>Platform Fee</h6>
         <p class="fw-bold text-danger">${{ commission|floatformat:2 }}</p>
       </div>
     </div>
     <div class="col">
-      <div class="card p-3 shadow-sm border-0">
+      <div class="card stat-card">
         <div class="fs-3">📈</div>
         <h6>Net Sales</h6>
         <p class="fw-bold text-success">${{ net_sales|floatformat:2 }}</p>
@@ -91,7 +95,7 @@
   <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
     {% for event in events %}
     <div class="col position-relative">
-      <div class="card h-100 shadow border-0 rounded-4 overflow-hidden">
+      <div class="card h-100 overflow-hidden">
     
         <div class="position-absolute top-0 end-0 m-2">
           {% if event.available_tickets > 0 %}
@@ -121,8 +125,8 @@
             </li>
           </ul>
           <div class="d-grid gap-2">
-            <button class="btn btn-outline-primary rounded-pill" data-bs-toggle="modal" data-bs-target="#editModal{{ event.id }}">✏️ Edit</button>
-            <button class="btn btn-outline-danger rounded-pill delete-btn" data-id="{{ event.id }}" data-title="{{ event.title }}">🗑️ Delete</button>
+            <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editModal{{ event.id }}">Edit</button>
+            <button class="btn btn-outline-danger delete-btn" data-id="{{ event.id }}" data-title="{{ event.title }}">Delete</button>
           </div>
         </div>
       </div>

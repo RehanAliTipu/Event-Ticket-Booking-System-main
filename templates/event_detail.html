@@ -43,10 +43,13 @@
   }
 </style>
 
-<div class="d-flex justify-content-center align-items-center" style="min-height: 80vh;">
-  <div class="w-100" style="max-width: 600px;">
-
-    <h2 class="text-primary mb-4 text-center">🎟 Book Tickets for "{{ event.title }}"</h2>
+<div class="page-shell page-shell-narrow">
+  <div class="surface surface-pad">
+    <div class="page-header text-center">
+      <div class="page-eyebrow">Reserve your place</div>
+      <h1>Book tickets for {{ event.title }}</h1>
+      <p class="page-lede mx-auto">Review the available quantity and confirm your booking.</p>
+    </div>
 
     {% if event.available_tickets == 0 %}
       <div class="alert alert-warning d-flex align-items-center fade-slide-alert" role="alert">
@@ -65,7 +68,7 @@
       {% endwith %}
     {% endif %}
 
-    <form method="POST" action="{% url 'book-ticket' event.id request.user.userprofile.secure_token %}" class="border p-4 rounded shadow-sm bg-white">
+    <form method="POST" action="{% url 'book-ticket' event.id request.user.userprofile.secure_token %}">
       {% csrf_token %}
 
       <div class="mb-3">
@@ -87,12 +90,11 @@
       </div>
 
       {% if event.available_tickets > 0 %}
-        <button type="submit" class="btn btn-primary w-100 btn-lg animated-button">✅ Confirm Booking</button>
+        <button type="submit" class="btn btn-primary w-100 btn-lg animated-button">Confirm booking</button>
       {% else %}
         <button type="button" class="btn btn-secondary w-100 btn-lg" disabled>❌ Tickets Unavailable</button>
       {% endif %}
     </form>
-
   </div>
 </div>
 

@@ -3,8 +3,13 @@
 {% block title %}Register{% endblock %}
 
 {% block content %}
-<div class="container mt-5 col-md-6">
-  <h2 class="text-center text-primary">Register</h2>
+<div class="page-shell page-shell-narrow">
+  <div class="surface surface-pad">
+  <div class="page-header text-center">
+    <div class="page-eyebrow">Join TicketSystem</div>
+    <h2>Create your account</h2>
+    <p class="page-lede mx-auto">Choose your role and start exploring or organizing events today.</p>
+  </div>
 
   {% if messages %}
     {% for message in messages %}
@@ -69,9 +74,10 @@
       </ul>
     </div>
 
-    <button type="submit" class="btn btn-success w-100">Register</button>
+    <button type="submit" class="btn btn-success w-100">Create account</button>
     <p class="mt-3 text-center">Already have an account? <a href="{% url 'login' %}">Login</a></p>
   </form>
+  </div>
 </div>
 
 <script>

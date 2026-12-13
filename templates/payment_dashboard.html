@@ -2,8 +2,12 @@
 {% block title %}Payment Dashboard{% endblock %}
 {% load static %}
 {% block content %}
-<div class="container my-5">
-  <h2 class="text-primary mb-4 text-center">💳 Payment Dashboard</h2>
+<div class="page-shell">
+  <div class="page-header text-center">
+    <div class="page-eyebrow">Billing & purchases</div>
+    <h1>Payment dashboard</h1>
+    <p class="page-lede mx-auto">Manage your saved card and review your booking spend.</p>
+  </div>
 
  
 
@@ -22,7 +26,7 @@
   <div class="row">
     <!-- Payment Card Section -->
     <div class="col-md-6">
-      <div class="card shadow-sm border-0 mb-4">
+      <div class="card mb-4">
         <div class="card-header bg-primary text-white text-center fs-5 fw-semibold">
           Your Payment Card
         </div>
@@ -95,7 +99,7 @@
 
     <!-- Purchase Summary Section -->
     <div class="col-md-6">
-      <div class="card shadow-sm border-0">
+      <div class="card">
         <div class="card-header bg-success text-white text-center fs-5 fw-semibold">
           Purchase Summary
         </div>
