@@ -1,20 +1,20 @@
-{% extends 'base.html' %}
-{% block title %}Registration Successful{% endblock %}
-
+{% extends 'base.html' %} {% block title %}Registration Successful{% endblock %}
 {% block content %}
 <div class="page-shell page-shell-narrow">
-<div class="surface surface-pad alert alert-success text-center">
-  ✅ <strong>{{ first_name }} {{ last_name }}</strong>, thank you for using our website.<br>
-  You have successfully registered and will be redirected to the <a href="{% url 'login' %}">login page</a> in
-  <strong><span id="countdown">5</span></strong> seconds.<br><br>
-  Regards,<br>
-  <strong>Programmer Alaa</strong>
-</div>
+  <div class="surface surface-pad alert alert-success text-center">
+    ✅ <strong>{{ first_name }} {{ last_name }}</strong>, thank you for using
+    our website.<br />
+    You have successfully registered and will be redirected to the
+    <a href="{% url 'login' %}">login page</a> in
+    <strong><span id="countdown">5</span></strong> seconds.<br /><br />
+    Regards,<br />
+    <strong>A-R Programmers</strong>
+  </div>
 </div>
 
 <script>
   let seconds = 5;
-  const countdown = document.getElementById('countdown');
+  const countdown = document.getElementById("countdown");
 
   const interval = setInterval(function () {
     seconds--;
