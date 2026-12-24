@@ -1,12 +1,127 @@
 {% extends 'base.html' %}
-{% block title %}Supervisor Dashboard{% endblock %}
+{% block title %}Admin Portal{% endblock %}
 
 {% block content %}
-<div class="page-shell page-shell-narrow">
-  <div class="surface surface-pad text-center">
-    <div class="page-eyebrow">Administration</div>
-    <h1>Supervisor panel</h1>
-    <p class="page-lede mx-auto">Manage system-wide activities and review complaints from one central workspace.</p>
+<div class="container-fluid admin-portal py-4 px-lg-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+      <div class="page-eyebrow">Administration</div>
+      <h1 class="mb-1">Website Admin Portal</h1>
+      <p class="text-muted mb-0">Monitor operations and manage users, events, and complaints.</p>
+    </div>
+    <a class="btn btn-outline-secondary" href="/django-admin/">Django database tools</a>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3"><div class="surface surface-pad"><div class="text-muted">Users</div><h2>{{ total_users }}</h2><small>{{ active_users }} active</small></div></div>
+    <div class="col-sm-6 col-xl-3"><div class="surface surface-pad"><div class="text-muted">Roles</div><h2>{{ attendee_count }}/{{ organizer_count }}</h2><small>attendees / organizers</small></div></div>
+    <div class="col-sm-6 col-xl-3"><div class="surface surface-pad"><div class="text-muted">Active events</div><h2>{{ total_events }}</h2><small>{{ deleted_events }} deleted</small></div></div>
+    <div class="col-sm-6 col-xl-3"><div class="surface surface-pad"><div class="text-muted">Revenue recorded</div><h2>${{ total_revenue }}</h2><small>{{ total_payments }} payments</small></div></div>
+  </div>
+
+  <div class="row g-4">
+    <section class="col-xl-7">
+      <div class="surface surface-pad">
+        <div class="d-flex flex-wrap justify-content-between gap-2"><h3>Users</h3><span class="badge text-bg-secondary align-self-start">{{ attendee_count|add:organizer_count }} with profiles</span></div>
+        <div class="table-responsive">
+          <table class="table align-middle admin-table">
+            <thead><tr><th>User</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+            {% for profile in profiles %}
+              <tr>
+                <td>{{ profile.user.username }}<br><small class="text-muted">{{ profile.user.email }}</small></td>
+                <td>{{ profile.role|capfirst }}</td>
+                <td>{% if profile.user.is_active %}<span class="badge text-bg-success">Active</span>{% else %}<span class="badge text-bg-danger">Deactivated</span>{% endif %}</td>
+                <td>
+                  <form method="post" class="admin-user-actions d-flex gap-1">
+                    {% csrf_token %}
+                    <input type="hidden" name="user_id" value="{{ profile.user.id }}">
+                    <select name="role" class="form-select form-select-sm" aria-label="Role">
+                      <option value="attendee" {% if profile.role == 'attendee' %}selected{% endif %}>Attendee</option>
+                      <option value="organizer" {% if profile.role == 'organizer' %}selected{% endif %}>Organizer</option>
+                    </select>
+                    <button class="btn btn-sm btn-outline-primary" name="action" value="change_role">Set</button>
+                    {% if profile.user.is_active %}
+                      <button class="btn btn-sm btn-outline-danger" name="action" value="deactivate_user">Deactivate</button>
+                    {% else %}
+                      <button class="btn btn-sm btn-outline-success" name="action" value="activate_user">Activate</button>
+                    {% endif %}
+                  </form>
+                </td>
+              </tr>
+            {% empty %}<tr><td colspan="4" class="text-muted">No user profiles found.</td></tr>{% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="col-xl-5">
+      <div class="surface surface-pad">
+        <h3>Complaints <span class="badge text-bg-warning">{{ pending_complaints }} pending</span></h3>
+        {% for complaint in complaints %}
+          <div class="border rounded p-3 mb-3">
+            <strong>#{{ complaint.id }} —
+              {% if complaint.full_name %}{{ complaint.full_name }}{% elif complaint.user %}{{ complaint.user.username }}{% else %}Guest{% endif %}
+            </strong>
+            <div class="small text-muted">{{ complaint.created_at|date:"M d, Y H:i" }} · {{ complaint.status|capfirst }}</div>
+            <p class="mt-2 mb-2">{{ complaint.message|truncatewords:35 }}</p>
+            {% if complaint.status == 'responded' %}<div class="small"><strong>Response:</strong> {{ complaint.admin_response }}</div>{% endif %}
+            <form method="post" class="mt-2">
+              {% csrf_token %}
+              <input type="hidden" name="complaint_id" value="{{ complaint.id }}">
+              <textarea name="admin_response" class="form-control mb-2" rows="2" placeholder="Admin response">{{ complaint.admin_response }}</textarea>
+              <button class="btn btn-sm btn-primary" name="action" value="respond_complaint">Save response</button>
+            </form>
+          </div>
+        {% empty %}<p class="text-muted">No complaints found.</p>{% endfor %}
+      </div>
+    </section>
+
+    <section class="col-12">
+      <div class="surface surface-pad">
+        <h3>Events</h3>
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead><tr><th>Event</th><th>Organizer</th><th>Date</th><th>Capacity</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            {% for event in events %}
+              <tr>
+                <td>{{ event.title }}</td><td>{{ event.organizer.username }}</td><td>{{ event.date }}</td><td>{{ event.available_tickets }}</td>
+                <td>{% if event.is_deleted %}<span class="badge text-bg-danger">Deleted</span>{% else %}<span class="badge text-bg-success">Active</span>{% endif %}</td>
+                <td>
+                  <form method="post">{% csrf_token %}<input type="hidden" name="event_id" value="{{ event.id }}">
+                    {% if event.is_deleted %}<button class="btn btn-sm btn-outline-success" name="action" value="restore_event">Restore</button>
+                    {% else %}<button class="btn btn-sm btn-outline-danger" name="action" value="delete_event">Delete</button>{% endif %}
+                  </form>
+                </td>
+              </tr>
+            {% empty %}<tr><td colspan="6" class="text-muted">No events found.</td></tr>{% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="col-lg-6">
+      <div class="surface surface-pad">
+        <h3>Reservations <span class="badge text-bg-secondary">{{ total_reservations }}</span></h3>
+        <div class="table-responsive"><table class="table"><thead><tr><th>User</th><th>Event</th><th>Qty</th><th>Total</th></tr></thead><tbody>
+          {% for reservation in reservations %}<tr><td>{{ reservation.user.username }}</td><td>{{ reservation.event.title }}</td><td>{{ reservation.quantity }}</td><td>${{ reservation.total_price }}</td></tr>
+          {% empty %}<tr><td colspan="4" class="text-muted">No reservations found.</td></tr>{% endfor %}
+        </tbody></table></div>
+      </div>
+    </section>
+
+    <section class="col-lg-6">
+      <div class="surface surface-pad">
+        <h3>Payments</h3>
+        <div class="table-responsive"><table class="table"><thead><tr><th>User</th><th>Event</th><th>Amount</th><th>Date</th></tr></thead><tbody>
+          {% for payment in payments %}<tr><td>{{ payment.user.username }}</td><td>{{ payment.event.title|default:"—" }}</td><td>${{ payment.amount }}</td><td>{{ payment.created_at|date:"M d, Y" }}</td></tr>
+          {% empty %}<tr><td colspan="4" class="text-muted">No payments found.</td></tr>{% endfor %}
+        </tbody></table></div>
+      </div>
+    </section>
   </div>
 </div>
 {% endblock %}

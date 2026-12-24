@@ -360,6 +360,8 @@ a:hover {
 @media (max-width: 991.98px) {
   .app-navbar .navbar-collapse {
     margin-top: 1rem;
+    max-height: calc(100vh - 5rem);
+    overflow-y: auto;
   }
 
   .app-navbar .form-control {
@@ -368,6 +370,19 @@ a:hover {
 
   .app-navbar .navbar-nav {
     gap: 0.2rem;
+  }
+
+  .app-navbar form.d-flex {
+    width: 100%;
+    margin: 0.5rem 0 !important;
+  }
+
+  .app-navbar form.d-flex .form-control {
+    flex: 1 1 auto;
+  }
+
+  .app-navbar .dropdown-menu {
+    position: static;
   }
 }
 
@@ -389,4 +404,66 @@ a:hover {
   .app-navbar .nav-link {
     width: 100%;
   }
+
+  .app-navbar .navbar-brand {
+    font-size: 1.1rem;
+  }
+
+  .app-main {
+    width: 100%;
+  }
+
+  .admin-portal {
+    padding-left: 0.75rem !important;
+    padding-right: 0.75rem !important;
+  }
+
+  .admin-portal h1 {
+    font-size: 1.75rem;
+  }
+
+  .admin-portal .btn {
+    width: 100%;
+  }
+
+  .admin-table {
+    min-width: 720px;
+  }
+
+  .admin-user-actions {
+    flex-wrap: wrap;
+    min-width: 280px;
+  }
+
+  .admin-user-actions .form-select {
+    width: 100%;
+  }
+
+  .admin-user-actions .btn {
+    flex: 1 1 auto;
+  }
+
+  .app-footer {
+    text-align: left;
+  }
+}
+
+.table-responsive {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.table-responsive table {
+  margin-bottom: 0;
+}
+
+.admin-portal .surface {
+  min-width: 0;
+}
+
+.admin-portal .table td,
+.admin-portal .table th {
+  vertical-align: middle;
+  white-space: normal;
 }

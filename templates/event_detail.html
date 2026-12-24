@@ -85,12 +85,13 @@
       </div>
 
       <div class="mb-4">
-        <label class="form-label fw-bold text-success">💰 Final Payment Amount:</label>
+        <label class="form-label fw-bold text-success">💰 Final Mock Payment Amount:</label>
         <div class="form-control bg-light" id="finalAmount">$0.00</div>
+        <small class="text-muted d-block mt-1">This project records a mock payment; no real transaction will be processed.</small>
       </div>
 
       {% if event.available_tickets > 0 %}
-        <button type="submit" class="btn btn-primary w-100 btn-lg animated-button">Confirm booking</button>
+        <button type="submit" class="btn btn-primary w-100 btn-lg animated-button">Confirm booking &amp; mock payment</button>
       {% else %}
         <button type="button" class="btn btn-secondary w-100 btn-lg" disabled>❌ Tickets Unavailable</button>
       {% endif %}

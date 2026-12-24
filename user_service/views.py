@@ -89,6 +89,9 @@ def login_view(request):
             else:
                 request.session.set_expiry(3600)
 
+            if user.is_superuser:
+                return redirect('supervisor-panel')
+
             try:
                 profile = user.userprofile
             except UserProfile.DoesNotExist:
@@ -99,8 +102,6 @@ def login_view(request):
                 return redirect('my_tickets_attendee', secure_token=profile.secure_token)
             elif profile.role == "organizer":
                 return redirect('organizer-dashboard', secure_token=profile.secure_token)
-            elif user.is_superuser:
-                return redirect('supervisor-panel')
             else:
                 messages.warning(request, "Unknown role.")
                 return redirect('login')

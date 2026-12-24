@@ -7,7 +7,7 @@ MESSAGE_STORAGE = 'django.contrib.messages.storage.session.SessionStorage'
 
 
 SECRET_KEY = 'django-insecure-#2h+8(ljzjbfka_tbxgo0+2=@dxo(9m#31x-&_09%=k%d$$jsk'
-DEBUG = True
+DEBUG = False
 ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
 
 INSTALLED_APPS = [
@@ -102,3 +102,4 @@ STATICFILES_DIRS = [
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 LOGIN_URL = '/login/'
+CSRF_FAILURE_VIEW = 'Event_Ticket_Booking_System.views.csrf_failure_view'

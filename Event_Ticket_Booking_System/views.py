@@ -6,8 +6,10 @@ from django.views.decorators.csrf import csrf_protect, csrf_exempt
 from django.http import JsonResponse, HttpResponseForbidden, FileResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.models import User
 from django.contrib import messages
 from django.utils import timezone
+from django.db import transaction
 from django.db.models import Q, Sum, F, Count, ExpressionWrapper, DecimalField
 from django.core.paginator import Paginator
 from django.conf import settings
@@ -16,7 +18,8 @@ from decimal import Decimal
 from user_service.models import UserProfile
 from event_service.models import Event, Reservation
 from ticket_service.models import Ticket
-from payment_service.models import PaymentCard
+from payment_service.models import PaymentCard, Payment
+from complaint_service.models import Complaint
 from complaint_service.forms import ComplaintForm
 
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Table, Spacer, Image, PageTemplate, Frame
@@ -212,7 +215,84 @@ def event_create_view(request, secure_token):
 def supervisor_panel_view(request):
     if not request.user.is_superuser:
         return redirect('home')
-    return render(request, 'supervisor_panel.html')
+
+    if request.method == 'POST':
+        action = request.POST.get('action')
+
+        if action in ('deactivate_user', 'activate_user'):
+            user_id = request.POST.get('user_id')
+            target = get_object_or_404(User, id=user_id)
+            if target == request.user:
+                messages.error(request, 'You cannot change the status of your own account.')
+            elif target.is_superuser:
+                messages.error(request, 'Other administrator accounts cannot be changed from this portal.')
+            else:
+                target.is_active = action == 'activate_user'
+                target.save(update_fields=['is_active'])
+                messages.success(request, f"{target.username} has been {'activated' if target.is_active else 'deactivated'}.")
+            return redirect('supervisor-panel')
+
+        if action == 'change_role':
+            user_id = request.POST.get('user_id')
+            role = request.POST.get('role')
+            target = get_object_or_404(User, id=user_id)
+            if role not in ('attendee', 'organizer'):
+                messages.error(request, 'Please select a valid role.')
+            elif target.is_superuser:
+                messages.error(request, 'Administrator accounts do not use attendee or organizer roles.')
+            else:
+                profile, _ = UserProfile.objects.get_or_create(user=target)
+                profile.role = role
+                profile.save(update_fields=['role'])
+                messages.success(request, f"{target.username}'s role was changed to {role}.")
+            return redirect('supervisor-panel')
+
+        if action in ('delete_event', 'restore_event'):
+            event = get_object_or_404(Event, id=request.POST.get('event_id'))
+            event.is_deleted = action == 'delete_event'
+            event.save(update_fields=['is_deleted'])
+            messages.success(request, f"Event '{event.title}' was {'deleted' if event.is_deleted else 'restored'}.")
+            return redirect('supervisor-panel')
+
+        if action == 'respond_complaint':
+            complaint = get_object_or_404(Complaint, id=request.POST.get('complaint_id'))
+            response = request.POST.get('admin_response', '').strip()
+            if not response:
+                messages.error(request, 'A response is required.')
+            else:
+                complaint.admin_response = response
+                complaint.status = 'responded'
+                complaint.save(update_fields=['admin_response', 'status'])
+                messages.success(request, f"Complaint #{complaint.id} was responded to.")
+            return redirect('supervisor-panel')
+
+        messages.error(request, 'Unknown administrator action.')
+        return redirect('supervisor-panel')
+
+    profiles = UserProfile.objects.select_related('user').order_by('-created_at')
+    active_events = Event.objects.filter(is_deleted=False)
+    reservations = Reservation.objects.select_related('user', 'event')
+    payments = Payment.objects.select_related('user', 'event')
+    complaints = Complaint.objects.select_related('user').order_by('-created_at')
+
+    context = {
+        'total_users': User.objects.count(),
+        'active_users': User.objects.filter(is_active=True).count(),
+        'attendee_count': profiles.filter(role='attendee').count(),
+        'organizer_count': profiles.filter(role='organizer').count(),
+        'total_events': active_events.count(),
+        'deleted_events': Event.objects.filter(is_deleted=True).count(),
+        'total_reservations': reservations.count(),
+        'total_payments': payments.count(),
+        'total_revenue': payments.aggregate(total=Sum('amount'))['total'] or Decimal('0.00'),
+        'pending_complaints': complaints.filter(status='pending').count(),
+        'profiles': profiles[:25],
+        'events': Event.objects.select_related('organizer').order_by('-created_at')[:20],
+        'reservations': reservations.order_by('-created_at')[:20],
+        'payments': payments.order_by('-created_at')[:20],
+        'complaints': complaints[:20],
+    }
+    return render(request, 'supervisor_panel.html', context)
 
 
 
@@ -277,19 +357,32 @@ def book_ticket_view(request, event_id, secure_token):
 
         total = qty * event.ticket_price
 
-        reservation = Reservation.objects.create(
-            user=request.user,
-            event=event,
-            quantity=qty,
-            total_price=total,
-            signature=f"{request.user.id}-{timezone.now().timestamp()}"
-        )
-        request.session['reservation_id'] = reservation.id
+        with transaction.atomic():
+            event = Event.objects.select_for_update().get(id=event.id)
+            if qty > event.available_tickets:
+                messages.error(request, f"❌ Only {event.available_tickets} left")
+                return redirect('event-detail', event_id=event_id)
 
-        event.available_tickets -= qty
-        event.save()
-        profile.total_tickets_reserved += reservation.quantity
-        profile.save()
+            total = qty * event.ticket_price
+            reservation = Reservation.objects.create(
+                user=request.user,
+                event=event,
+                quantity=qty,
+                total_price=total,
+                signature=f"{request.user.id}-{timezone.now().timestamp()}"
+            )
+            Payment.objects.create(
+                user=request.user,
+                ticket_id=reservation.id,
+                event=event,
+                amount=total,
+            )
+            event.available_tickets -= qty
+            event.save(update_fields=['available_tickets'])
+            profile.total_tickets_reserved += reservation.quantity
+            profile.save(update_fields=['total_tickets_reserved'])
+
+        request.session['reservation_id'] = reservation.id
 
         request.session['booking_message'] = f"🎉 You booked {reservation.quantity} for \"{event.title}\"!"
         return redirect('booking-success')
@@ -537,3 +630,18 @@ def download_ticket_pdf(request, reservation_id):
 
 def not_found_view(request, exception=None):
     return render(request, '404.html', status=404)
+
+
+def forbidden_view(request, exception=None):
+    return render(request, '403.html', status=403)
+
+
+def server_error_view(request):
+    return render(request, '500.html', status=500)
+
+
+def csrf_failure_view(request, reason=""):
+    return render(request, '403.html', {
+        'error_title': 'Session expired',
+        'error_message': 'Your session could not be verified. Refresh the page and try again.',
+    }, status=403)

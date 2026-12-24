@@ -18,6 +18,9 @@ from Event_Ticket_Booking_System.views import (
     my_tickets_attendee,
     download_ticket_pdf,
     delete_reservation,
+    forbidden_view,
+    server_error_view,
+    csrf_failure_view,
 )
 from user_service.views import (
     register_view,
@@ -29,7 +32,8 @@ from user_service.views import (
 
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    path('django-admin/', admin.site.urls),
+    path('admin/', supervisor_panel_view, name='supervisor-panel'),
 
     # Microservices
     path('api/', include('user_service.urls')),
@@ -65,8 +69,8 @@ urlpatterns = [
     path('delete-reservation/<int:reservation_id>/', delete_reservation, name='delete_reservation'),
 
 
-    # Supervisor
-    path('supervisor/dashboard/', supervisor_panel_view, name='supervisor-panel'),
+    # Legacy supervisor URL
+    path('supervisor/dashboard/', supervisor_panel_view, name='supervisor-panel-legacy'),
 
     # Complaints
     path('complaints/new/', complaint_form_view, name='complaint-form'),
@@ -81,3 +85,5 @@ urlpatterns = [
 ]
 
 handler404 = not_found_view
+handler403 = forbidden_view
+handler500 = server_error_view

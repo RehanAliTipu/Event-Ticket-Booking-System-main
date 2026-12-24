@@ -13,7 +13,7 @@
   <nav class="navbar navbar-expand-lg navbar-dark app-navbar px-3 sticky-top">
     <div class="container-fluid">
       <a class="navbar-brand" href="/">✦ TicketSystem</a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
         <span class="navbar-toggler-icon"></span>
       </button>
       <div class="collapse navbar-collapse" id="navbarContent">
@@ -30,13 +30,13 @@
           <li class="nav-item"><a class="nav-link" href="/complaints/new/">File Complaint</a></li>
 
           {% if request.user.is_authenticated %}
-            {% if request.user.userprofile.role == 'organizer' %}
+            {% if request.user.is_superuser %}
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'supervisor-panel' %}">Admin Portal</a>
+              </li>
+            {% elif request.user.userprofile.role == 'organizer' %}
               <li class="nav-item">
                 <a class="nav-link" href="{% url 'organizer-dashboard' secure_token=request.user.userprofile.secure_token %}">Organizer Dashboard</a>
-              </li>
-            {% elif request.user.is_superuser %}
-              <li class="nav-item">
-                <a class="nav-link" href="{% url 'supervisor-panel' %}">Supervisor Panel</a>
               </li>
             {% endif %}
           {% endif %}
@@ -53,14 +53,19 @@
           {% if request.user.is_authenticated %}
             <li class="nav-item dropdown">
               <a class="nav-link dropdown-toggle text-white" href="#" role="button" data-bs-toggle="dropdown">
-                👤 {{ request.user.first_name }} ({{ request.user.userprofile.role|capfirst }})
+                {% if request.user.is_superuser %}👤 {{ request.user.username }} (Admin){% else %}👤 {{ request.user.first_name }} ({{ request.user.userprofile.role|capfirst }}){% endif %}
               </a>
               <ul class="dropdown-menu dropdown-menu-end">
-                <li><a class="dropdown-item" href="{% url 'profile' %}">View Profile</a></li>
-                <li><a class="dropdown-item" href="{% url 'edit-profile' %}">Edit Profile</a></li>
-                <li><a class="dropdown-item" href="{% url 'complaint-list' %}">Complaints</a></li>
+                {% if request.user.is_superuser %}
+                  <li><a class="dropdown-item" href="{% url 'supervisor-panel' %}">Admin Portal</a></li>
+                  <li><a class="dropdown-item" href="/django-admin/">Django database tools</a></li>
+                {% else %}
+                  <li><a class="dropdown-item" href="{% url 'profile' %}">View Profile</a></li>
+                  <li><a class="dropdown-item" href="{% url 'edit-profile' %}">Edit Profile</a></li>
+                  <li><a class="dropdown-item" href="{% url 'complaint-list' %}">Complaints</a></li>
+                {% endif %}
 
-                {% if request.user.userprofile.role == 'attendee' %}
+                {% if not request.user.is_superuser and request.user.userprofile.role == 'attendee' %}
                   <li>
                     <a class="dropdown-item" href="{% url 'payment-dashboard' secure_token=request.user.userprofile.secure_token %}">Payment Dashboard</a>
                   </li>
@@ -71,7 +76,7 @@
               </ul>
             </li>
 
-            {% if request.user.userprofile.role == 'attendee' %}
+            {% if not request.user.is_superuser and request.user.userprofile.role == 'attendee' %}
               <li class="nav-item">
                 <a href="{% url 'my_tickets_attendee' secure_token=request.user.userprofile.secure_token %}" class="btn btn-warning ms-2">🛒 My Tickets</a>
               </li>

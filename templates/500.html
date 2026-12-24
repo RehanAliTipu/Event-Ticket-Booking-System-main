@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}Service Unavailable{% endblock %}
+
+{% block content %}
+<div class="page-shell page-shell-narrow text-center">
+  <div class="surface surface-pad">
+    <div class="page-eyebrow">Temporary problem</div>
+    <h1>We couldn't complete that action</h1>
+    <p class="page-lede mx-auto">Something went wrong on our side. Please try again in a moment; if the problem continues, contact support.</p>
+    <div class="d-flex justify-content-center gap-2 flex-wrap mt-4">
+      <a href="javascript:location.reload()" class="btn btn-primary">Try again</a>
+      <a href="{% url 'home' %}" class="btn btn-outline-primary">Return home</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
