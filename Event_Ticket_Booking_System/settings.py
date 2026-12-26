@@ -7,7 +7,7 @@ MESSAGE_STORAGE = 'django.contrib.messages.storage.session.SessionStorage'
 
 
 SECRET_KEY = 'django-insecure-#2h+8(ljzjbfka_tbxgo0+2=@dxo(9m#31x-&_09%=k%d$$jsk'
-DEBUG = False
+DEBUG = True
 ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
 
 INSTALLED_APPS = [
