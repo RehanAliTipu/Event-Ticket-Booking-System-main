@@ -284,7 +284,9 @@ def supervisor_panel_view(request):
         'deleted_events': Event.objects.filter(is_deleted=True).count(),
         'total_reservations': reservations.count(),
         'total_payments': payments.count(),
-        'total_revenue': payments.aggregate(total=Sum('amount'))['total'] or Decimal('0.00'),
+        'total_revenue': (
+            payments.aggregate(total=Sum('amount'))['total'] or Decimal('0.00')
+        ) * Decimal('0.10'),
         'pending_complaints': complaints.filter(status='pending').count(),
         'profiles': profiles[:25],
         'events': Event.objects.select_related('organizer').order_by('-created_at')[:20],

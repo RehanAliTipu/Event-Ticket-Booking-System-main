@@ -16,7 +16,7 @@
     <div class="col-sm-6 col-xl-3"><div class="surface surface-pad"><div class="text-muted">Users</div><h2>{{ total_users }}</h2><small>{{ active_users }} active</small></div></div>
     <div class="col-sm-6 col-xl-3"><div class="surface surface-pad"><div class="text-muted">Roles</div><h2>{{ attendee_count }}/{{ organizer_count }}</h2><small>attendees / organizers</small></div></div>
     <div class="col-sm-6 col-xl-3"><div class="surface surface-pad"><div class="text-muted">Active events</div><h2>{{ total_events }}</h2><small>{{ deleted_events }} deleted</small></div></div>
-    <div class="col-sm-6 col-xl-3"><div class="surface surface-pad"><div class="text-muted">Revenue recorded</div><h2>${{ total_revenue }}</h2><small>{{ total_payments }} payments</small></div></div>
+    <div class="col-sm-6 col-xl-3"><div class="surface surface-pad"><div class="text-muted">Revenue recorded</div><h2>${{ total_revenue|floatformat:2 }}</h2><small>10% platform fee · {{ total_payments }} payments</small></div></div>
   </div>
 
   <div class="row g-4">
